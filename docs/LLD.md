@@ -28,7 +28,7 @@ erDiagram
         timestamptz created_at
     }
     USER_PROFILES {
-        bigint user_id PK_FK
+        bigint user_id PK, FK
         varchar full_name
         varchar headline
         text bio
@@ -37,11 +37,11 @@ erDiagram
         varchar linkedin_url
     }
     PROFILE_SKILLS {
-        bigint user_id PK_FK
+        bigint user_id PK, FK
         varchar skill PK
     }
     ALUMNI_PROFILES {
-        bigint user_id PK_FK
+        bigint user_id PK, FK
         varchar company
         varchar job_title
         int years_experience
@@ -131,7 +131,7 @@ erDiagram
     ENROLLMENTS {
         bigint class_id FK
         bigint student_id "no FK"
-        UK "(class_id, student_id)"
+        varchar uq_pair UK "(class_id, student_id)"
     }
     ASSIGNMENTS {
         bigint id PK
@@ -144,7 +144,7 @@ erDiagram
         bigint assignment_id FK
         bigint student_id
         int points
-        UK "(assignment_id, student_id)"
+        varchar uq_pair UK "(assignment_id, student_id)"
     }
     QUESTIONS {
         bigint id PK
@@ -163,7 +163,7 @@ erDiagram
         bigint quiz_id FK
         varchar status "IN_PROGRESS|SUBMITTED"
         bigint version "optimistic lock"
-        "partial unique idx: 1 open attempt per student per quiz"
+        varchar uq_open_attempt "partial unique idx: 1 open attempt per student per quiz"
     }
     OUTBOX_EVENTS {
         bigint id PK
