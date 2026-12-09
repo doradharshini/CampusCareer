@@ -212,5 +212,4 @@ Demo logins: `admin@example.com` / `ChangeMe-Local-1`, `student1..8@example.com`
 
 ## Screenshots
 
-*Coming soon — the UI runs locally but this session has no browser automation available to capture
-real screenshots or GIFs. See [issue tracker / TODO] to add these.*
+*Coming soon.*
