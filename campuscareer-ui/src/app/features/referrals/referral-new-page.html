@@ -1,0 +1,72 @@
+<p><a routerLink="/referrals">&larr; Back to referrals</a></p>
+<div class="page-header">
+  <div>
+    <h1>Ask for a referral</h1>
+    <p class="muted">Tell the alumnus which job you want. "Draft with AI" writes a first version you can edit.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="alert alert-error">{{ error() }}</p>
+}
+
+<form class="card form" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="form-row">
+    <div class="field">
+      <label for="alumniId">Alumnus user id *</label>
+      <input id="alumniId" type="number" formControlName="alumniId" />
+      <app-field-error [control]="form.controls.alumniId" label="Alumnus" [server]="serverErrors()['alumniId']" />
+      @if (alumnus(); as a) {
+        <small class="muted">
+          {{ a.fullName }}{{ a.alumni?.jobTitle ? ' · ' + a.alumni?.jobTitle : '' }}{{ a.alumni?.company ? ' at ' + a.alumni?.company : '' }}
+        </small>
+      }
+      @if (alumnusError()) {
+        <small class="field-error">{{ alumnusError() }}</small>
+      }
+    </div>
+    <div class="field">
+      <label for="company">Company *</label>
+      <input id="company" type="text" formControlName="company" />
+      <app-field-error [control]="form.controls.company" label="Company" [server]="serverErrors()['company']" />
+    </div>
+    <div class="field">
+      <label for="jobTitle">Job title *</label>
+      <input id="jobTitle" type="text" formControlName="jobTitle" />
+      <app-field-error [control]="form.controls.jobTitle" label="Job title" [server]="serverErrors()['jobTitle']" />
+    </div>
+  </div>
+  <div class="field">
+    <label for="jobUrl">Job posting URL</label>
+    <input id="jobUrl" type="url" formControlName="jobUrl" placeholder="https://..." />
+    <app-field-error [control]="form.controls.jobUrl" label="Job URL" [server]="serverErrors()['jobUrl']" />
+  </div>
+  <div class="field">
+    <label for="note">Note for the AI (optional, not sent to the alumnus)</label>
+    <input id="note" type="text" formControlName="note" placeholder="e.g. mention my Spring Boot internship" />
+    <app-field-error [control]="form.controls.note" label="Note" />
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-ghost" [disabled]="drafting()" (click)="draft()">
+      @if (drafting()) {
+        <span class="spinner"></span>
+      }
+      ✨ Draft with AI
+    </button>
+    @if (draftMode(); as mode) {
+      <app-mode-badge [mode]="mode" />
+    }
+  </div>
+
+  <div class="field">
+    <label for="message">Message to the alumnus * (20 to 2000 characters)</label>
+    <textarea id="message" rows="9" formControlName="message"></textarea>
+    <small class="muted">{{ form.controls.message.value.length }}/2000</small>
+    <app-field-error [control]="form.controls.message" label="Message" [server]="serverErrors()['message']" />
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn" [disabled]="submitting()">Send request</button>
+  </div>
+</form>

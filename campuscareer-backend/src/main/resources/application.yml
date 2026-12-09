@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: campuscareer-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/campuscareer
+    username: campuscareer
+    password: ${DB_PASSWORD:localdev}
+  jpa:
+    hibernate:
+      ddl-auto: validate      # Flyway makes tables; Hibernate only checks them
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 2MB      # resumes; the CSV import checks 1 MB itself
+      max-request-size: 3MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: campuscareer-backend
+      auto-offset-reset: earliest   # a brand-new group starts from the oldest message, so none are missed
+    listener:
+      auto-startup: ${KAFKA_ENABLED:true}   # false = the app runs without Kafka (no classroom notifications)
+
+campuscareer:
+  kafka:
+    classroom-topic: classroom-events   # published by classroom-prep-service
+  ai:
+    base-url: ${AI_SERVICE_URL:http://localhost:8001}
+    # Shared secret between backend and AI service, so nobody else can call the AI service.
+    internal-token: ${AI_INTERNAL_TOKEN:local-dev-internal-token}
+    connect-timeout: 2s
+    read-timeout: 60s
+  storage:
+    resume-dir: ${RESUME_DIR:./data/resumes}
+  jwt:
+    # HS256 needs at least 32 bytes. The default below is for your laptop only;
+    # real servers set JWT_SECRET from a secret store (Google Secret Manager).
+    secret: ${JWT_SECRET:local-dev-only-secret-at-least-32-bytes-long!}
+    access-token-ttl: 15m
+  bootstrap-admin:
+    # Created once, only if no ADMIN exists yet. Fake local values; override in real environments.
+    email: admin@example.com
+    password: ${ADMIN_PASSWORD:ChangeMe-Local-1}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

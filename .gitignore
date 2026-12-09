@@ -1,0 +1,19 @@
+.env
+target/
+node_modules/
+.idea/
+*.iml
+.vscode/
+__pycache__/
+.venv/
+.pytest_cache/
+# uploaded resumes (local file storage)
+campuscareer-backend/data/
+classroom-prep-service/data/
+# Angular build output and cache
+campuscareer-ui/dist/
+campuscareer-ui/.angular/
+*.log
+.env.*
+coverage/
+.DS_Store

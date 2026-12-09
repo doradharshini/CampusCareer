@@ -1,0 +1,56 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: classroom-prep-service
+  datasource:
+    # Same PostgreSQL server and database as campuscareer-backend, but this service owns
+    # its own SCHEMA ("classroom"). It never reads the other service's tables.
+    url: jdbc:postgresql://localhost:5432/campuscareer
+    username: campuscareer
+    password: ${DB_PASSWORD:localdev}
+  flyway:
+    schemas: classroom          # Flyway creates the schema and keeps its history table there
+    default-schema: classroom
+  jpa:
+    hibernate:
+      ddl-auto: validate        # Flyway makes tables; Hibernate only checks them
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: classroom
+  servlet:
+    multipart:
+      max-file-size: 10MB       # lesson files and assignment submissions
+      max-request-size: 11MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      # Default serializers are Strings: we write the JSON ourselves (EventPublisher), so the
+      # message format is plain JSON any language can read, with no Java type headers.
+      acks: all                 # Kafka confirms only after the message is safely stored
+      properties:
+        enable.idempotence: true  # a retried send is never stored twice by the broker
+        max.block.ms: 5000        # fail fast when Kafka is down (default would wait 60 s)
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+
+learning:
+  jwt:
+    # MUST be the same secret as campuscareer-backend (campuscareer.jwt.secret),
+    # because that service signs the token and this one only checks it.
+    secret: ${JWT_SECRET:local-dev-only-secret-at-least-32-bytes-long!}
+  storage:
+    dir: ${CLASSROOM_FILE_DIR:./data/classroom-files}
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}   # false = no relay; events wait in outbox_events
+    topic: classroom-events
+    relay-interval: 2s
+    send-timeout: 5s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,58 @@
+<div class="layout">
+  <header class="topbar">
+    <div class="topbar-row">
+      <a routerLink="/dashboard" class="brand">
+        <span class="brand-mark"><app-icon name="sparkle" [size]="17" /></span>
+        <span class="brand-text">CampusCareer <strong>AI</strong></span>
+      </a>
+
+      <div class="topbar-spacer"></div>
+
+      <button type="button" class="icon-btn" (click)="theme.toggle()"
+              [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+              [title]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'">
+        <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="17" />
+      </button>
+
+      <a routerLink="/notifications" routerLinkActive="active" class="icon-btn bell"
+         aria-label="Notifications" title="Notifications">
+        <app-icon name="bell" [size]="17" />
+        @if (unread.count() > 0) {
+          <span class="bell-count">{{ unread.count() > 99 ? '99+' : unread.count() }}</span>
+        }
+      </a>
+
+      @if (user(); as u) {
+        <div class="user-chip" [title]="u.email">
+          <span class="user-avatar">{{ initial() }}</span>
+          <span class="user-meta">
+            <span class="user-email">{{ u.email }}</span>
+            <span class="user-role">{{ u.role.toLowerCase() }}</span>
+          </span>
+        </div>
+      }
+
+      <button type="button" class="icon-btn" aria-label="Log out" title="Log out" (click)="logout()">
+        <app-icon name="logout" [size]="17" />
+      </button>
+    </div>
+
+    <!-- Tabs drawn as a macOS segmented control -->
+    <nav class="tabs-wrap" aria-label="Main">
+      <div class="segmented">
+        @for (item of navItems(); track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="active" class="segment">
+            <app-icon [name]="item.icon" [size]="15" />
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </div>
+    </nav>
+  </header>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+
+  <footer class="foot muted">Example Institute of Technology &middot; demo data only</footer>
+</div>

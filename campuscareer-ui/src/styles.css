@@ -1,0 +1,761 @@
+/*
+ * CampusCareer AI - pastel theme in the style of a macOS app.
+ *
+ * Beginner notes:
+ * - The page is a soft pastel "wallpaper" (body::before). The app sits on it like a macOS window.
+ * - Translucent panels use backdrop-filter: blur(...) ("vibrancy" on the Mac): colours behind show through softly.
+ * - Every colour is a CSS variable. Light values live in :root, dark values in [data-theme='dark'];
+ *   ThemeService switches one attribute on <html> and the whole app recolours itself.
+ * - Fonts: on a Mac, -apple-system is the real San Francisco font. On Windows we fall back to Inter.
+ */
+:root {
+  color-scheme: light;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  /* pastel accent: soft periwinkle, deep enough for readable text */
+  --primary: #6c6cf2;
+  --primary-dark: #5252d6;
+  --primary-soft: #ecebff;
+  --primary-grad: linear-gradient(135deg, #8f8cff 0%, #b49cff 100%);
+  --focus-ring: rgba(124, 124, 255, 0.35);
+
+  /* pastel status colours: soft backgrounds, readable darker text */
+  --success: #23855f;
+  --success-soft: #dcf5e9;
+  --warning: #a46a12;
+  --warning-soft: #fff1d1;
+  --danger: #c2415a;
+  --danger-soft: #ffe1e7;
+  --info: #2e74b5;
+  --info-soft: #dcecfd;
+  --violet: #7b4fd1;
+  --violet-soft: #efe5ff;
+
+  /* wallpaper */
+  --page: #f6f1fb;
+  --blob-1: #ffd9e4; /* blush */
+  --blob-2: #dcd3ff; /* lavender */
+  --blob-3: #cff3e6; /* mint */
+  --blob-4: #d6e9ff; /* sky */
+  --blob-5: #fff1c7; /* butter */
+
+  /* window surfaces */
+  --window: rgba(255, 255, 255, 0.78);
+  --sidebar: rgba(244, 240, 250, 0.62);
+  --titlebar: rgba(250, 248, 253, 0.8);
+  --glass: rgba(255, 255, 255, 0.9);        /* cards inside the window */
+  --glass-strong: #ffffff;
+  --glass-border: rgba(60, 50, 90, 0.08);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --blur: blur(30px) saturate(180%);
+
+  --bg: rgba(60, 50, 90, 0.045);            /* soft fill (quotes, hovers, table stripes) */
+  --surface: var(--glass);
+  --border: rgba(60, 50, 90, 0.11);
+  --separator: rgba(60, 50, 90, 0.08);
+  --text: #1d1b26;
+  --text-muted: #6e6a7c;
+  --input-bg: #ffffff;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(40, 30, 80, 0.06), 0 4px 14px -6px rgba(40, 30, 80, 0.12);
+  --shadow-lift: 0 2px 4px rgba(40, 30, 80, 0.06), 0 14px 30px -12px rgba(40, 30, 80, 0.22);
+  --window-shadow: 0 0 0 1px rgba(40, 30, 80, 0.08), 0 30px 80px -10px rgba(70, 50, 130, 0.28), 0 10px 30px -10px rgba(70, 50, 130, 0.18);
+
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--page);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #a9a7ff;
+  --primary-dark: #c3c1ff;
+  --primary-soft: rgba(169, 167, 255, 0.16);
+  --primary-grad: linear-gradient(135deg, #8481f5 0%, #a98af0 100%);
+  --focus-ring: rgba(169, 167, 255, 0.35);
+
+  --success: #8fe0bd;
+  --success-soft: rgba(143, 224, 189, 0.13);
+  --warning: #f5cf86;
+  --warning-soft: rgba(245, 207, 134, 0.13);
+  --danger: #ff9fb1;
+  --danger-soft: rgba(255, 159, 177, 0.13);
+  --info: #9fcaf6;
+  --info-soft: rgba(159, 202, 246, 0.13);
+  --violet: #cdb6ff;
+  --violet-soft: rgba(205, 182, 255, 0.14);
+
+  /* Night: calm graphite like macOS dark mode. Only cool, faint glows (warm pink/yellow turned muddy brown). */
+  --page: #131318;
+  --blob-1: rgba(140, 130, 255, 0.10);
+  --blob-2: rgba(120, 110, 240, 0.12);
+  --blob-3: rgba(110, 210, 190, 0.06);
+  --blob-4: rgba(120, 170, 255, 0.08);
+  --blob-5: transparent;
+
+  --window: rgba(28, 28, 34, 0.86);
+  --sidebar: rgba(36, 36, 44, 0.6);
+  --titlebar: rgba(32, 32, 40, 0.88);
+  --glass: #23232b;
+  --glass-strong: #34343f;
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --bg: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.13);
+  --separator: rgba(255, 255, 255, 0.08);
+  --text: #f1f0f5;
+  --text-muted: #a9a8b6;
+  --input-bg: #1a1a21;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px -6px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 14px 30px -12px rgba(0, 0, 0, 0.6);
+  --window-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 30px 80px -10px rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; }
+
+html { min-height: 100%; }
+
+body {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 14px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Pastel wallpaper behind the window. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -15vmax;
+  z-index: -1;
+  background:
+    radial-gradient(40vmax 40vmax at 10% 15%, var(--blob-1), transparent 62%),
+    radial-gradient(38vmax 38vmax at 90% 10%, var(--blob-2), transparent 62%),
+    radial-gradient(36vmax 36vmax at 85% 90%, var(--blob-3), transparent 62%),
+    radial-gradient(34vmax 34vmax at 12% 88%, var(--blob-4), transparent 62%),
+    radial-gradient(26vmax 26vmax at 50% 50%, var(--blob-5), transparent 65%),
+    var(--page);
+}
+
+h1, h2, h3, h4 {
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h1 { font-size: 1.6rem; font-weight: 700; }
+h2 { font-size: 1.08rem; font-weight: 650; }
+h3 { font-size: 0.98rem; font-weight: 650; }
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.muted { color: var(--text-muted); }
+.small { font-size: 0.85rem; }
+.pre-wrap { white-space: pre-wrap; }
+
+::selection { background: var(--primary-soft); }
+
+/* ---------- page header ---------- */
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.25rem;
+}
+
+.page-header p { margin: 0.15rem 0 0; }
+
+/* ---------- cards (macOS grouped panels) ---------- */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow), var(--glass-highlight);
+  padding: 1.1rem 1.25rem;
+}
+
+.card + .card { margin-top: 0.9rem; }
+
+.card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+.grid-2 {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+}
+
+.grid > .card + .card,
+.grid-2 > .card + .card { margin-top: 0; }
+
+.stack { display: flex; flex-direction: column; gap: 0.7rem; }
+.row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+
+.clickable {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.clickable:hover {
+  box-shadow: var(--shadow-lift), var(--glass-highlight);
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--glass-border));
+  text-decoration: none;
+}
+
+/* Dashboard numbers get a pastel tint per card, like macOS widgets. */
+.grid > .card:nth-child(5n + 1) .stat { color: #6c6cf2; }
+.grid > .card:nth-child(5n + 2) .stat { color: #d0607e; }
+.grid > .card:nth-child(5n + 3) .stat { color: #2f9a72; }
+.grid > .card:nth-child(5n + 4) .stat { color: #3b82c4; }
+.grid > .card:nth-child(5n + 5) .stat { color: #b57a16; }
+[data-theme='dark'] .grid > .card:nth-child(5n + 1) .stat { color: #b3b1ff; }
+[data-theme='dark'] .grid > .card:nth-child(5n + 2) .stat { color: #ffa9bf; }
+[data-theme='dark'] .grid > .card:nth-child(5n + 3) .stat { color: #9ae6c6; }
+[data-theme='dark'] .grid > .card:nth-child(5n + 4) .stat { color: #a6cffa; }
+[data-theme='dark'] .grid > .card:nth-child(5n + 5) .stat { color: #f6d58f; }
+
+.stat {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* ---------- buttons (macOS push buttons) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  background: var(--primary-grad);
+  color: #fff;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(60, 40, 140, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: filter 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+
+.btn:hover:not(:disabled) { filter: brightness(1.05); text-decoration: none; }
+.btn:active:not(:disabled) { filter: brightness(0.94); transform: scale(0.985); }
+
+.btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.btn:disabled,
+.btn.disabled { opacity: 0.45; cursor: default; }
+.btn.disabled { pointer-events: none; }
+
+.btn-ghost {
+  background: var(--glass-strong);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 1px 1.5px rgba(40, 30, 80, 0.08);
+}
+
+.btn-ghost:hover:not(:disabled) { filter: none; background: color-mix(in srgb, var(--glass-strong) 92%, var(--primary)); }
+
+.btn-danger {
+  background: linear-gradient(135deg, #f58aa0, #e0657f);
+  box-shadow: 0 1px 2px rgba(200, 60, 90, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #6fd3a8, #3fb489);
+  box-shadow: 0 1px 2px rgba(40, 150, 100, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-small {
+  padding: 0.22rem 0.6rem;
+  font-size: 0.78rem;
+  border-radius: 6px;
+}
+
+/* ---------- forms ---------- */
+.form { display: flex; flex-direction: column; gap: 0.95rem; }
+
+.form-row {
+  display: grid;
+  gap: 0.95rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.field { display: flex; flex-direction: column; gap: 0.32rem; }
+
+.field > label,
+.label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.field-check { flex-direction: row; align-items: center; gap: 0.6rem; }
+.field-check > label { color: var(--text); font-weight: 500; font-size: 0.88rem; }
+
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='number'],
+input[type='url'],
+input[type='search'],
+input[type='date'],
+input[type='datetime-local'],
+input[type='time'],
+select,
+textarea {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--input-bg);
+  color: var(--text);
+  width: 100%;
+  box-shadow: inset 0 1px 1.5px rgba(40, 30, 80, 0.05);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* Date and time boxes: same height as text boxes, readable digits, a soft calendar icon. */
+input[type='date'],
+input[type='datetime-local'],
+input[type='time'] {
+  min-height: 2.25rem;
+  font-variant-numeric: tabular-nums;
+}
+input[type='date']::-webkit-datetime-edit,
+input[type='datetime-local']::-webkit-datetime-edit,
+input[type='time']::-webkit-datetime-edit { color: var(--text); padding: 0; }
+input[type='date']:invalid::-webkit-datetime-edit,
+input[type='datetime-local']:invalid::-webkit-datetime-edit { color: var(--text-muted); }
+::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.55;
+  border-radius: 4px;
+  padding: 2px;
+}
+::-webkit-calendar-picker-indicator:hover { opacity: 0.9; background: var(--bg); }
+
+/* ---------- macOS segmented control (top bar tabs and in-page tabs) ---------- */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--separator);
+}
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 28px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.segment:hover { color: var(--text); text-decoration: none; }
+.segment:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+/* Selected segment: a raised pill, like macOS. No animation, it just switches. */
+.segment.active {
+  background: var(--glass-strong);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(40, 30, 80, 0.14), 0 0 0 0.5px rgba(40, 30, 80, 0.06);
+}
+.segment.active app-icon { color: var(--primary); }
+
+input::placeholder,
+textarea::placeholder { color: color-mix(in srgb, var(--text-muted) 70%, transparent); }
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+  box-shadow: 0 0 0 3.5px var(--focus-ring);
+}
+
+/* macOS-style switch for every checkbox. */
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 35%, transparent);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.25rem - 4px);
+  height: calc(1.25rem - 4px);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+input[type='checkbox']:checked { background: #7ccf9f; }
+input[type='checkbox']:checked::after { transform: translateX(0.85rem); }
+input[type='checkbox']:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+
+input[type='file'] {
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+input[type='file']::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  margin-right: 0.75rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--glass-strong);
+  color: var(--text);
+  cursor: pointer;
+}
+
+input.ng-invalid.ng-touched,
+textarea.ng-invalid.ng-touched { border-color: var(--danger); }
+
+textarea { resize: vertical; min-height: 6rem; }
+
+.field-error { color: var(--danger); font-size: 0.78rem; }
+
+.form-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+/* ---------- alerts ---------- */
+.alert {
+  padding: 0.7rem 0.95rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  margin: 0 0 1rem;
+  border: 1px solid transparent;
+}
+
+.alert-error { background: var(--danger-soft); color: var(--danger); }
+.alert-success { background: var(--success-soft); color: var(--success); }
+.alert-info { background: var(--info-soft); color: var(--info); }
+.alert-warning { background: var(--warning-soft); color: var(--warning); }
+
+/* ---------- badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.badge-ai, .role-ADMIN { background: var(--primary-soft); color: var(--primary); }
+.badge-muted { background: var(--bg); color: var(--text-muted); }
+.role-STUDENT, .status-REQUESTED, .status-UPLOADED, .status-INVITED { background: var(--info-soft); color: var(--info); }
+.role-ALUMNI, .status-ACCEPTED, .status-ACTIVE, .status-PARSED, .status-CREATED, .status-true { background: var(--success-soft); color: var(--success); }
+.status-REFERRED { background: var(--violet-soft); color: var(--violet); }
+.status-DECLINED, .status-FAILED, .status-DISABLED, .status-false { background: var(--danger-soft); color: var(--danger); }
+.status-WITHDRAWN, .status-EXPIRED { background: var(--bg); color: var(--text-muted); }
+/* Classroom submissions and the TEACHER role */
+.status-NOT_SUBMITTED { background: var(--bg); color: var(--text-muted); }
+.status-SUBMITTED { background: var(--info-soft); color: var(--info); }
+.status-LATE { background: var(--warning-soft); color: var(--warning); }
+.status-GRADED, .role-TEACHER { background: var(--violet-soft); color: var(--violet); }
+
+/* ---------- chips (macOS tokens) ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 6px;
+  padding: 0.14rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+
+.chip-shared { background: var(--success-soft); color: var(--success); }
+
+button.chip {
+  border: 1px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 550;
+  transition: background 0.12s ease;
+}
+
+button.chip:hover { background: color-mix(in srgb, var(--primary-soft) 70%, var(--primary) 12%); }
+
+.chip-x {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+  opacity: 0.6;
+}
+
+.chip-x:hover { opacity: 1; }
+
+.chip-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.3rem;
+  background: var(--input-bg);
+}
+
+.chip-input:focus-within {
+  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+  box-shadow: 0 0 0 3.5px var(--focus-ring);
+}
+
+.chip-input input {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  flex: 1;
+  min-width: 160px;
+  padding: 0.2rem !important;
+}
+
+/* ---------- tables (macOS list with zebra rows) ---------- */
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+
+th, td {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--separator);
+}
+
+tbody tr:nth-child(even) { background: var(--bg); }
+tbody tr:hover { background: var(--primary-soft); }
+tbody td:first-child { border-radius: 6px 0 0 6px; }
+tbody td:last-child { border-radius: 0 6px 6px 0; }
+
+.empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 2.5rem 1rem;
+}
+
+/* ---------- pager ---------- */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
+/* ---------- score bar ---------- */
+.bar {
+  height: 7px;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #a9a6ff, #f4a8c5 55%, #8fdcbf);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+/* ---------- avatar ---------- */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd1dc, #d7cdff);
+  color: #4b3f8f;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.avatar-lg { width: 4rem; height: 4rem; font-size: 1.3rem; }
+
+/* ---------- timeline ---------- */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1rem;
+  border-left: 2px solid var(--separator);
+}
+
+.timeline li { position: relative; padding: 0 0 1rem 0.75rem; }
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -1.42rem;
+  top: 0.35rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--primary-grad);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* ---------- auth pages (login, activate): a small macOS dialog ---------- */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 2.4rem 2rem 1.75rem;
+  background: var(--window);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: 14px;
+  box-shadow: var(--window-shadow);
+  position: relative;
+}
+
+/* three window dots on the dialog */
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 20px 0 0 #febc2e, 40px 0 0 #28c840;
+}
+
+.auth-card .brand-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0 1.25rem;
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+
+.auth-card .brand-line span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 11px;
+  background: var(--primary-grad);
+  color: #fff;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 12px -4px rgba(120, 100, 240, 0.6);
+}
+
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Thin, rounded macOS-like scrollbars. */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-muted) 40%, transparent) transparent; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth-card { background: var(--glass-strong); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition: none !important;
+  }
+  .spinner { animation-duration: 1.5s !important; }
+}

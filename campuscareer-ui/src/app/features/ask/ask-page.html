@@ -1,0 +1,79 @@
+<div class="page-header">
+  <div>
+    <h1>Career Q&amp;A</h1>
+    <p class="muted">Ask about placements, internships and college rules. Answers cite the college documents they come from.</p>
+  </div>
+  @if (turns().length) {
+    <button type="button" class="btn btn-ghost" (click)="clear()">Clear chat</button>
+  }
+</div>
+
+<div class="chips" style="margin-bottom: 1rem">
+  @for (q of examples; track q) {
+    <button type="button" class="chip" [disabled]="asking()" (click)="askExample(q)">{{ q }}</button>
+  }
+</div>
+
+<div class="stack">
+  @for (t of turns(); track t.id) {
+    <div class="bubble bubble-q">{{ t.question }}</div>
+
+    <div class="card">
+      @if (t.error) {
+        <p class="alert alert-error" style="margin: 0">{{ t.error }}</p>
+      } @else if (t.response; as res) {
+        <div class="row" style="margin-bottom: 0.5rem">
+          <strong class="spacer">Answer</strong>
+          <app-mode-badge [mode]="res.mode" />
+        </div>
+        <p class="answer">
+          @for (part of t.parts; track $index) {
+            @if (part.kind === 'text') {
+              <span class="pre-wrap">{{ part.text }}</span>
+            } @else {
+              <sup><a href="" class="cite" (click)="$event.preventDefault(); cite(t.id, part.index)">[{{ part.index }}]</a></sup>
+            }
+          }
+        </p>
+
+        @if (res.sources.length) {
+          <h3>Sources</h3>
+          <div class="grid">
+            @for (s of res.sources; track s.index) {
+              <div
+                class="card source"
+                [id]="'src-' + t.id + '-' + s.index"
+                [class.source-active]="highlighted() === t.id + '-' + s.index"
+              >
+                <div class="row">
+                  <span class="badge badge-ai">[{{ s.index }}]</span>
+                  <strong class="spacer small">{{ s.title }}</strong>
+                  <span class="muted small" title="Relevance score">{{ s.score.toFixed(2) }}</span>
+                </div>
+                <p class="small muted" style="margin: 0.4rem 0 0">{{ s.snippet }}</p>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <p class="muted" style="margin: 0"><span class="spinner"></span> Searching the college documents...</p>
+      }
+    </div>
+  } @empty {
+    <p class="empty">Ask your first question, or click an example above.</p>
+  }
+</div>
+
+<form class="card ask-box" [formGroup]="form" (ngSubmit)="ask()">
+  <div class="field" style="flex: 1">
+    <textarea
+      formControlName="question"
+      rows="2"
+      placeholder="Type your question (5 to 500 characters)"
+      aria-label="Question"
+      (keydown.enter)="$event.preventDefault(); ask()"
+    ></textarea>
+    <app-field-error [control]="form.controls.question" label="Question" />
+  </div>
+  <button type="submit" class="btn" [disabled]="asking()">Ask</button>
+</form>

@@ -1,0 +1,69 @@
+<div class="page-header">
+  <div>
+    <h1>Resume</h1>
+    <p class="muted">Upload your resume (PDF or TXT, max 2 MB). AI reads it and suggests skills for your profile.</p>
+  </div>
+  <label class="btn" [class.disabled]="uploading()">
+    @if (uploading()) {
+      <span class="spinner"></span> Uploading and parsing...
+    } @else {
+      Upload resume
+    }
+    <input type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden [disabled]="uploading()" (change)="onFile($event)" />
+  </label>
+</div>
+
+@if (error()) {
+  <p class="alert alert-error">{{ error() }}</p>
+}
+@if (info()) {
+  <p class="alert alert-success">{{ info() }}</p>
+}
+
+<div class="grid-2" style="grid-template-columns: minmax(260px, 1fr) 2fr">
+  <section class="card">
+    <h2>My resumes</h2>
+    <div class="stack">
+      @for (r of resumes(); track r.id) {
+        <div
+          class="card clickable"
+          [style.border-color]="r.id === selectedId() ? 'var(--primary)' : null"
+          (click)="selectedId.set(r.id)"
+          (keydown.enter)="selectedId.set(r.id)"
+          tabindex="0"
+        >
+          <div class="row">
+            <strong class="spacer" style="word-break: break-all">{{ r.originalFilename }}</strong>
+            <span class="badge status-{{ r.status }}">{{ r.status }}</span>
+          </div>
+          <div class="muted small">{{ fileSize(r.sizeBytes) }} &middot; {{ r.uploadedAt | date: 'medium' }}</div>
+        </div>
+      } @empty {
+        <p class="muted">No resumes uploaded yet.</p>
+      }
+    </div>
+  </section>
+
+  <section class="card">
+    @if (selected(); as r) {
+      <div class="card-title">
+        <h2 style="margin: 0">{{ r.originalFilename }}</h2>
+        <div class="form-actions">
+          @if (r.status === 'PARSED') {
+            <button type="button" class="btn btn-small" [disabled]="busy()" (click)="applyToProfile(r)">Apply to my profile</button>
+          }
+          <button type="button" class="btn btn-small btn-danger" (click)="remove(r)">Delete</button>
+        </div>
+      </div>
+      @if (r.status === 'FAILED') {
+        <p class="alert alert-error">{{ r.errorMessage || 'Parsing failed.' }}</p>
+      } @else if (r.parsed; as p) {
+        <app-parsed-resume-view [parsed]="p" />
+      } @else {
+        <p class="muted">Not parsed yet.</p>
+      }
+    } @else {
+      <p class="muted">Select a resume to see what AI found in it.</p>
+    }
+  </section>
+</div>
