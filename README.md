@@ -64,6 +64,8 @@ flowchart LR
   the backend via a transactional outbox + idempotent consumer, which turns them into bell notifications.
 - API contract: [`docs/api-contract.md`](docs/api-contract.md) · Classroom/Prep contract:
   [`docs/classroom-prep-api.md`](docs/classroom-prep-api.md)
+- **Design docs:** [`docs/HLD.md`](docs/HLD.md) (system-level: components, deployment, rationale) ·
+  [`docs/LLD.md`](docs/LLD.md) (module-level: schema, sequence diagrams, algorithms)
 
 ---
 
