@@ -103,6 +103,42 @@ class DraftResult(CamelModel):
     mode: str = "offline"
 
 
+# ---------- mentor ranking (ML model) ----------
+class MentorStudent(CamelModel):
+    skills: list[str] = []
+    department: str | None = None
+    headline: str | None = None
+    grad_year: int | None = None
+
+
+class MentorCandidate(CamelModel):
+    id: int
+    skills: list[str] = []
+    department: str | None = None
+    job_title: str | None = None
+    years_experience: float | None = None
+    grad_year: int | None = None
+    past_requests: int = Field(default=0, ge=0)
+    past_accepted: int = Field(default=0, ge=0)
+    open_requests: int = Field(default=0, ge=0)
+    similarity: float = 0.0
+
+
+class MentorRankRequest(CamelModel):
+    student: MentorStudent
+    candidates: list[MentorCandidate] = Field(max_length=500)
+
+
+class RankedMentor(CamelModel):
+    id: int
+    score: float
+
+
+class MentorRankResponse(CamelModel):
+    scored_by: str
+    mentors: list[RankedMentor]
+
+
 # ---------- health ----------
 class Health(CamelModel):
     status: str

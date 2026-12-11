@@ -13,11 +13,11 @@ import secrets
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 
-from . import qa, referral, resume_parser
+from . import mentor_ranker, qa, referral, resume_parser
 from .config import get_settings
 from .embeddings import create_embedder
-from .schemas import (DraftResult, EmbedRequest, EmbedResponse, Health, ParsedResume, QaAnswer, QaRequest,
-                      ReferralDraftRequest, ResumeParseRequest)
+from .schemas import (DraftResult, EmbedRequest, EmbedResponse, Health, MentorRankRequest, MentorRankResponse,
+                      ParsedResume, QaAnswer, QaRequest, ReferralDraftRequest, ResumeParseRequest)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s - %(message)s")
 
@@ -56,3 +56,8 @@ def answer(request: QaRequest) -> QaAnswer:
 @app.post("/v1/referral/draft", response_model=DraftResult, dependencies=[Depends(require_internal_token)])
 def draft_referral(request: ReferralDraftRequest) -> DraftResult:
     return referral.draft(request)
+
+
+@app.post("/v1/mentor/rank", response_model=MentorRankResponse, dependencies=[Depends(require_internal_token)])
+def rank_mentors(request: MentorRankRequest) -> MentorRankResponse:
+    return mentor_ranker.rank(request)

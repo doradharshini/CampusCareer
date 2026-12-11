@@ -2,6 +2,11 @@ fastapi>=0.115
 uvicorn[standard]>=0.30
 pydantic>=2.8
 anthropic>=1.0
+# ML: mentor ranking model (training in ml/, serving in app/mentor_ranker.py)
+scikit-learn>=1.7
+numpy>=2.0
+pandas>=2.2
+joblib>=1.4
 # tests
 pytest>=8
 httpx>=0.27

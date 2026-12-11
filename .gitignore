@@ -17,3 +17,5 @@ campuscareer-ui/.angular/
 .env.*
 coverage/
 .DS_Store
+# generated training data (rebuild: python -m ml.generate_data)
+campuscareer-ai/ml/data/

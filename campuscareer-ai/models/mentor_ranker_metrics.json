@@ -1,0 +1,63 @@
+{
+  "version": "mentor-ranker-20261211113651",
+  "model": "logistic_regression",
+  "trained_at": "2026-12-11T11:36:51+00:00",
+  "sklearn_version": "1.10.0",
+  "features": [
+    "skill_coverage",
+    "skill_jaccard",
+    "shared_skill_count",
+    "same_department",
+    "similarity",
+    "title_match",
+    "years_experience",
+    "grad_year_gap",
+    "acceptance_rate",
+    "log_open_requests"
+  ],
+  "rows": {
+    "train": 4800,
+    "test": 1200,
+    "positive_rate": 0.45
+  },
+  "cross_validation": {
+    "logistic_regression": {
+      "cv_ndcg_mean": 0.7278,
+      "cv_ndcg_std": 0.0235
+    },
+    "random_forest": {
+      "cv_ndcg_mean": 0.7213,
+      "cv_ndcg_std": 0.0214
+    },
+    "gradient_boosting": {
+      "cv_ndcg_mean": 0.7173,
+      "cv_ndcg_std": 0.0195
+    }
+  },
+  "test": {
+    "model": {
+      "roc_auc": 0.7324,
+      "average_precision": 0.6836,
+      "ndcg@5": 0.7216,
+      "precision@5": 0.62
+    },
+    "weighted_rule_baseline": {
+      "roc_auc": 0.6783,
+      "average_precision": 0.6283,
+      "ndcg@5": 0.6766,
+      "precision@5": 0.598
+    }
+  },
+  "permutation_importance_auc": {
+    "skill_coverage": 0.05,
+    "acceptance_rate": 0.0478,
+    "log_open_requests": 0.0417,
+    "similarity": 0.0211,
+    "title_match": 0.0167,
+    "shared_skill_count": 0.0142,
+    "same_department": 0.0065,
+    "years_experience": 0.0036,
+    "grad_year_gap": -0.001,
+    "skill_jaccard": -0.0015
+  }
+}
